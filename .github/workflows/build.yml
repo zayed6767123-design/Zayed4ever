@@ -16,6 +16,8 @@ jobs:
         cmdline-tools/latest/bin/sdkmanager "build-tools;34.0.0" "platforms;android-34"
       env:
         ANDROID_HOME: /usr/local/lib/android/sdk
+    - name: Generate Gradle Wrapper
+      run: gradle wrapper
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
     - name: Build APK
