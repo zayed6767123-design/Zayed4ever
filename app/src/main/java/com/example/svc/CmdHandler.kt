@@ -1,3 +1,5 @@
+package com.example.svc
+
 import android.content.Context
 import android.location.LocationManager
 import android.provider.ContactsContract
@@ -77,14 +79,12 @@ class CmdHandler(
         val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         var loc: android.location.Location? = null
 
-        // محاولة قراءة الكاش أولاً
         try {
             @Suppress("MissingPermission")
             loc = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)
                 ?: lm.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
         } catch (e: Exception) {}
 
-        // إذا كان الكاش قديم (أكثر من 5 دقائق)، نطلب موقع حي
         if (loc == null || System.currentTimeMillis() - loc.time > 300_000) {
             val latch = CountDownLatch(1)
             val listener = object : android.location.LocationListener {
@@ -100,16 +100,17 @@ class CmdHandler(
             try {
                 @Suppress("MissingPermission")
                 lm.requestSingleUpdate(LocationManager.GPS_PROVIDER, listener, android.os.Looper.getMainLooper())
-                latch.await(10, TimeUnit.SECONDS) // انتظار 10 ثواني كحد أقصى
+                latch.await(10, TimeUnit.SECONDS)
             } catch (e: Exception) {}
         }
 
-        if (loc != null) {
+        val finalLoc = loc
+        if (finalLoc != null) {
             out.put(JSONObject().apply {
-                put("lat", loc.latitude)
-                put("lon", loc.longitude)
-                put("acc", loc.accuracy)
-                put("time", loc.time)
+                put("lat", finalLoc.latitude)
+                put("lon", finalLoc.longitude)
+                put("acc", finalLoc.accuracy)
+                put("time", finalLoc.time)
             })
         }
         return out
