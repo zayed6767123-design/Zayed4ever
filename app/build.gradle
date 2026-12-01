@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace 'com.example.svc'
+    namespace 'com.system.update2'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.example.svc"
+        applicationId "com.system.update2"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
     }
 
     buildTypes {
